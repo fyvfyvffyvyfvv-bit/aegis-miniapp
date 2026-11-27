@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0e0a">
+<title>AEGIS // MINI APP</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:var(--tg-theme-bg-color,#0b0e0a);
+  --surface:var(--tg-theme-secondary-bg-color,#11150f);
+  --text:var(--tg-theme-text-color,#f2f0e8);
+  --muted:var(--tg-theme-hint-color,#8f9788);
+  --line:#2a3228;
+  --accent:var(--tg-theme-button-color,#d7ff3e);
+  --accent-ink:#0b0e0a;
+  --ok:#b8f24a; --warn:#ffb020; --bad:#ff5a57;
+  --r:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font-family:'Geist',system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding:14px 14px 28px;min-height:100dvh}
+body::before{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.shell{max-width:680px;margin:0 auto;position:relative;z-index:1}
+.mast{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:4px 0 14px;border-bottom:1px solid var(--line)}
+.brand{font-size:20px;line-height:1;letter-spacing:-.04em;font-weight:600}
+.brand i{font-style:normal;color:var(--accent)}
+.env{font:500 10px/1 'Geist Mono',monospace;letter-spacing:.12em;color:var(--muted);border:1px solid var(--line);padding:7px 9px;border-radius:999px;white-space:nowrap}
+.rail{display:grid;grid-template-columns:repeat(15,1fr);gap:3px;margin:14px 0 18px}
+.rail span{height:6px;background:var(--line);border-radius:2px}
+.rail span.ok{background:var(--accent)}
+.rail span.bad{background:var(--bad)}
+.rail span.hy{box-shadow:inset 0 0 0 1px var(--bg)}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface)}
+.m{padding:13px 14px;min-height:74px}
+.m:nth-child(odd){border-right:1px solid var(--line)}
+.m:nth-child(-n+2){border-bottom:1px solid var(--line)}
+.m b{display:block;font:500 10px/1.2 'Geist Mono',monospace;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.m strong{display:block;margin-top:9px;font-size:19px;font-weight:500;letter-spacing:-.02em}
+.m strong.sm{font-size:14px}
+.tabs{display:flex;gap:4px;margin:16px 0 12px;padding:4px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+.tab{flex:1;min-height:40px;border:0;border-radius:7px;background:transparent;color:var(--muted);font:500 11px/1 'Geist Mono',monospace;letter-spacing:.08em;cursor:pointer;transition:background .24s cubic-bezier(.22,1,.36,1),color .24s cubic-bezier(.22,1,.36,1)}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+section{display:none}
+section.active{display:block}
+.block{margin-top:16px}
+.block h2{margin:0 0 10px;font:500 11px/1 'Geist Mono',monospace;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.list{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:11px 2px;border-bottom:1px solid var(--line);min-height:58px;transition:background .2s cubic-bezier(.22,1,.36,1);animation:rise .42s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0) * 22ms)}
+.row:active{background:var(--surface)}
+.row.lead{box-shadow:inset 3px 0 0 var(--accent);padding-left:10px}
+.num{font:500 11px/1 'Geist Mono',monospace;color:var(--muted)}
+.pr{font:500 10px/1 'Geist Mono',monospace;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.md{font-size:13px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{font:500 10px/1.4 'Geist Mono',monospace;text-align:right;color:var(--ok)}
+.st.warn{color:var(--warn)} .st.bad{color:var(--bad)}
+.bar{display:block;height:2px;background:var(--accent);margin-top:6px;justify-self:end;opacity:.7}
+.act{width:100%;min-height:54px;margin-top:8px;padding:0 16px;text-align:left;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--text);font-size:14px;cursor:pointer;transition:transform .14s cubic-bezier(.22,1,.36,1),border-color .24s cubic-bezier(.22,1,.36,1)}
+.act small{display:block;margin-top:5px;font:500 10px/1 'Geist Mono',monospace;letter-spacing:.1em;color:var(--muted)}
+.act:active{transform:scale(.985);border-color:var(--accent)}
+.empty{padding:30px 16px;border:1px dashed var(--line);border-radius:var(--r);color:var(--muted);font-size:13px;text-align:center}
+.toast{position:fixed;left:50%;bottom:24px;z-index:12;transform:translate(-50%,18px);opacity:0;pointer-events:none;padding:11px 15px;border:1px solid var(--accent);border-radius:8px;background:#0f130d;color:var(--text);font:500 11px/1 'Geist Mono',monospace;transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .3s cubic-bezier(.22,1,.36,1)}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.foot{margin-top:20px;font:400 10px/1.5 'Geist Mono',monospace;color:var(--muted);text-align:center}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:420px){body{padding:12px 10px 24px}.md{font-size:12px}.rail{gap:2px}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="mast">
+    <div class="brand">AEGIS <i>//</i> MINI APP</div>
+    <div class="env" id="env">LOCAL PREVIEW</div>
+  </div>
+
+  <div class="rail" id="rail" aria-label="Carousel status"></div>
+
+  <div class="metrics">
+    <div class="m"><b>Fallback</b><strong id="m-fallback">13/15</strong></div>
+    <div class="m"><b>Primary chain</b><strong class="sm">hy4-flash x5</strong></div>
+    <div class="m"><b>Cron</b><strong class="sm">paused</strong></div>
+    <div class="m"><b>Budget</b><strong class="sm">Unknown</strong></div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-tab="state">STATE</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="fallback">FALLBACK</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="tasks">TASKS</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="actions">ACTIONS</button>
+  </div>
+
+  <section id="state" class="active">
+    <div class="block">
+      <h2>Kenari heavy / 60s</h2>
+      <div class="list" id="heavy-list"></div>
+    </div>
+    <div class="block">
+      <h2>Telegram layer</h2>
+      <div class="list">
+        <div class="row"><span class="num">01</span><div><div class="pr">status_indicator</div><div class="md">true</div></div><div class="st">OK</div></div>
+        <div class="row"><span class="num">02</span><div><div class="pr">notifications</div><div class="md">important</div></div><div class="st">OK</div></div>
+        <div class="row"><span class="num">03</span><div><div class="pr">voice.auto_tts_mode</div><div class="md">voice_only / silero</div></div><div class="st">OK</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="fallback">
+    <div class="block"><h2>HY4 chain / first five</h2><div class="list" id="hy4-list"></div></div>
+    <div class="block"><h2>Remaining slots</h2><div class="list" id="rest-list"></div></div>
+  </section>
+
+  <section id="tasks"><div class="empty">Queue empty. Add a task from chat: "task: ..."</div></section>
+
+  <section id="actions">
+    <button class="act" data-send="status">Refresh status<small>sendData: status</small></button>
+    <button class="act" data-send="screenshot">Request screenshot<small>sendData: screenshot</small></button>
+    <button class="act" data-send="voice">Voice checkpoint<small>sendData: voice</small></button>
+    <button class="act" data-send="report">Compact report<small>sendData: report</small></button>
+    <button class="act" data-send="tasks">Open tasks<small>sendData: tasks</small></button>
+  </section>
+
+  <div class="foot">Prototype. Data from AEGIS-MultiAgent/reports. No keys or tokens.</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DATA = {"fallback": [{"provider": "nous", "model": "tencent/hy4-flash:free", "ok": true, "seconds": 3.17, "error": ""}, {"provider": "kenari 1", "model": "hy4-flash:free", "ok": true, "seconds": 2.19, "error": ""}, {"provider": "kenari 2", "model": "hy4-flash:free", "ok": true, "seconds": 3.86, "error": ""}, {"provider": "kenari 3", "model": "hy4-flash:free", "ok": true, "seconds": 2.9, "error": ""}, {"provider": "kenari 4", "model": "hy4-flash:free", "ok": true, "seconds": 2.39, "error": ""}, {"provider": "custom", "model": "auto", "ok": true, "seconds": 12.56, "error": ""}, {"provider": "custom", "model": "auto/best-free", "ok": true, "seconds": 9.57, "error": ""}, {"provider": "openrouter", "model": "nvidia/nemotron-3.5-lightning:free", "ok": true, "seconds": 1.75, "error": ""}, {"provider": "openrouter", "model": "inclusionai/ling-3.2-flash:free", "ok": false, "seconds": 0.28, "error": "live_rate_limit"}, {"provider": "openrouter", "model": "google/gemma-4-31b-it:free", "ok": false, "seconds": 0.13, "error": "live_rate_limit"}, {"provider": "nous", "model": "upstage/solar-mini4:free", "ok": true, "seconds": 0.75, "error": ""}, {"provider": "nous", "model": "stepfun/step-3.7-flash:free", "ok": true, "seconds": 2.48, "error": ""}, {"provider": "kenari 4", "model": "nemotron-3-5-super-vl:free", "ok": true, "seconds": 0.99, "error": ""}, {"provider": "kenari 4", "model": "glm-4-7-flash:free", "ok": true, "seconds": 8.72, "error": ""}, {"provider": "custom", "model": "openai/gpt-oss-120b", "ok": true, "seconds": 0.33, "error": ""}], "heavy": [{"model": "nemotron-3-5-super-vl:free", "status": 200, "answer_len": 2, "seconds": 1.34, "verdict": "ready", "error": ""}, {"model": "glm-4-7-flash:free", "status": 200, "answer_len": 2, "seconds": 2.44, "verdict": "ready", "error": ""}], "ready": 13, "total": 15};
+const byId = id => document.getElementById(id);
+byId('m-fallback').textContent = DATA.ready + '/' + DATA.total;
+byId('rail').innerHTML = DATA.fallback.map(x=>'<span class="'+(x.ok?'ok ':'bad ')+(DATA.fallback.indexOf(x)<5?'hy':'')+'"></span>').join('');
+function row(x,i,lead){
+  const cls=x.ok?'':(x.error==='live_timeout'?'warn':'bad');
+  const label=x.error||'OK';
+  const w=Math.max(3,Math.min(40,x.seconds*4));
+  return '<div class="row'+(lead?' lead':'')+'" style="--i:'+i+'"><span class="num">'+String(i+1).padStart(2,'0')+'</span>'+
+    '<div><div class="pr">'+x.provider+'</div><div class="md">'+x.model+'</div></div>'+
+    '<div><div class="st '+cls+'">'+label+' / '+x.seconds.toFixed(1)+'s</div>'+
+    '<i class="bar" style="width:'+w+'px"></i></div></div>';
+}
+byId('hy4-list').innerHTML=DATA.fallback.slice(0,5).map((x,i)=>row(x,i,true)).join('');
+byId('rest-list').innerHTML=DATA.fallback.slice(5).map((x,i)=>row(x,i+5,false)).join('');
+byId('heavy-list').innerHTML=DATA.heavy.length?DATA.heavy.map((x,i)=>row({provider:'kenari 4',model:x.model,ok:x.verdict==='ready',seconds:x.seconds,error:x.verdict==='ready'?'':'slow'},i,false)).join(''):'<div class="empty">No data</div>';
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected','false'));
+  document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+  btn.setAttribute('aria-selected','true');
+  byId(btn.dataset.tab).classList.add('active');
+}));
+let timer;
+function toast(msg){const t=byId('toast');t.textContent=msg;t.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>t.classList.remove('show'),1800)}
+document.querySelectorAll('.act').forEach(b=>b.addEventListener('click',()=>{
+  const action=b.dataset.send;
+  if(window.Telegram&&window.Telegram.WebApp){window.Telegram.WebApp.sendData(JSON.stringify({action}));toast('sent: '+action)}
+  else toast('LOCAL PREVIEW / sendData: '+action);
+}));
+if(window.Telegram&&window.Telegram.WebApp){
+  const tg=window.Telegram.WebApp;
+  byId('env').textContent='TG WEBAPP ACTIVE';
+  tg.expand();tg.ready();
+  tg.MainButton.setText('CLOSE').onClick(()=>tg.close()).show();
+}
+</script>
+</body>
+</html>
